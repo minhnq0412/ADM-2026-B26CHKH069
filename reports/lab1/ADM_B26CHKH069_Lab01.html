@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>ADM_B26CHKH069_Lab01</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: "Times New Roman", serif; font-size: 12pt; line-height: 1.4; color: #191919; }
+h1 { font-size: 17pt; margin: 0 0 4pt; }
+h2 { font-size: 14pt; margin: 16pt 0 6pt; border-bottom: 1px solid #c2c2c2; padding-bottom: 2pt; }
+h3 { font-size: 12.5pt; margin: 10pt 0 4pt; }
+p { margin: 4pt 0; text-align: justify; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 10.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c2c2c2; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+td code { word-break: break-all; }
+th { background: #f3f3f3; }
+caption { caption-side: top; text-align: left; font-weight: bold; padding-bottom: 3pt; }
+code { font-family: Menlo, monospace; font-size: 9.5pt; }
+pre.code { font-family: Menlo, monospace; font-size: 8.8pt; background: #f6f8fa; border: 1px solid #e1e4e8;
+           padding: 6pt; white-space: pre-wrap; page-break-inside: avoid; }
+figure { margin: 8pt 0; page-break-inside: avoid; }
+figure img { max-width: 100%; max-height: 165mm; display: block; margin: 0 auto; border: 1px solid #ddd; }
+figcaption { font-size: 10.5pt; margin-top: 3pt; text-align: center; }
+.note { font-size: 10.5pt; color: #444; text-align: justify; }
+.missing { border: 2px dashed #ec4647; color: #ec4647; padding: 30pt; text-align: center; }
+.meta td { border: none; padding: 1pt 6pt 1pt 0; }
+.pb { page-break-before: always; }
+</style></head><body>
+
+<p style="font-style:italic;color:#666">Học phần thạc sĩ: Khai phá dữ liệu nâng cao</p>
+<h1>Lab 01. Thiết lập Spark local và khảo sát dữ liệu Bike Sharing</h1>
+
+<h2>1. Thông tin học viên và mục tiêu</h2>
+<table class="meta">
+<tr><td>Học viên</td><td>Nguyen Quang Minh</td></tr>
+<tr><td>Mã học viên</td><td>B26CHKH069</td></tr>
+<tr><td>Kho GitHub</td><td>https://github.com/minhnq0412/ADM-2026-B26CHKH069</td></tr>
+<tr><td>Tag / commit mã</td><td><code>lab01</code> / <code>b50551caf8f157054e5fc23a1f9e21bb97f0fc34</code></td></tr>
+</table>
+<p>Mục tiêu: cài Python 3.11, JDK 17 và PySpark 3.5.10 trên máy cá nhân; chạy được Spark DataFrame ở chế độ
+<code>local[2]</code>, đọc output và số phân vùng; ghi nhật ký cấu hình và sự cố; nhận diện bài toán Bike Sharing,
+17 thuộc tính, biến mục tiêu và nguy cơ rò rỉ dữ liệu. Đề hướng dẫn trên Windows PowerShell; bài này thực hiện trên
+<b>macOS</b>, mọi lệnh đã chuyển sang cú pháp Unix (<code>.venv/bin/python</code>, dấu <code>/</code>).</p>
+
+<h2>2. Môi trường, đầu vào và nguồn dữ liệu</h2>
+<table><caption>Bảng 1. Cấu hình máy và phiên bản phần mềm</caption>
+<tr><th>Thành phần</th><th>Giá trị</th></tr>
+<tr><td>Hệ điều hành</td><td>macOS 15.5 (24F74), kernel Darwin 24.5.0, kiến trúc arm64</td></tr>
+<tr><td>CPU / RAM</td><td>Apple M1 Pro, 10 nhân / 32 GB</td></tr>
+<tr><td>Python (venv)</td><td>3.11.15</td></tr>
+<tr><td>Java / JAVA_HOME</td><td>OpenJDK 17.0.21.1 / <code>/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home</code></td></tr>
+<tr><td>PySpark / master</td><td>3.5.10 / <code>local[2]</code></td></tr>
+<tr><td>Thời gian tạo venv và cài requirements</td><td>261 giây (đo bằng <code>date +%s</code>)</td></tr>
+</table>
+<p>Máy vượt yêu cầu tối thiểu của đề (RAM 8 GB, CPU 2 nhân). Đề ghi máy Windows/Linux x64; máy này là macOS
+arm64. PySpark là gói Python thuần chạy trên JVM, nên không phụ thuộc kiến trúc CPU, và macOS không gặp lỗi
+<code>winutils</code> như Windows.</p>
+
+<p><b>Bài toán.</b> Dự báo tổng lượt thuê xe đạp trong một giờ (<code>cnt</code>) từ thông tin lịch và thời tiết.
+Chuỗi bốn Lab đi từ thu thập, lưu trữ Bronze/Silver đến huấn luyện mô hình.
+<b>Nguồn dữ liệu:</b> chọn phương án A, tệp mô phỏng <code>data/raw/hour.csv</code> có sẵn trong Starter
+(seed 2026, 17.544 dòng, 731 ngày, năm 2011 đến 2012). Dữ liệu này không phải quan sát thật, nên
+không suy rộng kết quả thành kết luận về hành vi người dùng. Schema theo UCI Bike Sharing
+(Fanaee-T, 2013, DOI 10.24432/C5W894, CC BY 4.0). Nguồn được ghi trong <code>data/PROVENANCE.md</code>.</p>
+
+<table><caption>Bảng 2. Từ điển 17 thuộc tính và vai trò dự kiến trong mô hình</caption>
+<tr><th>Thuộc tính</th><th>Loại / vai trò</th><th>Ý nghĩa</th><th>Dùng khi mô hình hóa</th></tr>
+<tr><td><code>instant</code></td><td>Số nguyên, ID</td><td>Mã bản ghi</td><td>Không dùng (định danh)</td></tr><tr><td><code>dteday</code></td><td>Ngày</td><td>Ngày quan sát</td><td>Dùng để tách train/test theo thời gian</td></tr><tr><td><code>season</code></td><td>Phân loại</td><td>Mùa (1 đến 4)</td><td>Đặc trưng</td></tr><tr><td><code>yr</code></td><td>Nhị phân</td><td>0: 2011; 1: 2012</td><td>Đặc trưng (xu hướng tăng)</td></tr><tr><td><code>mnth</code></td><td>Số nguyên</td><td>Tháng (1 đến 12)</td><td>Đặc trưng</td></tr><tr><td><code>hr</code></td><td>Số nguyên</td><td>Giờ (0 đến 23)</td><td>Đặc trưng mạnh nhất</td></tr><tr><td><code>holiday</code></td><td>Nhị phân</td><td>Ngày lễ: 0/1</td><td>Đặc trưng</td></tr><tr><td><code>weekday</code></td><td>Phân loại</td><td>Ngày trong tuần (0 đến 6)</td><td>Đặc trưng</td></tr><tr><td><code>workingday</code></td><td>Nhị phân</td><td>Ngày làm việc: 0/1</td><td>Đặc trưng mạnh</td></tr><tr><td><code>weathersit</code></td><td>Phân loại</td><td>Mức thời tiết</td><td>Đặc trưng nếu có dự báo thời tiết</td></tr><tr><td><code>temp</code></td><td>Số thực</td><td>Nhiệt độ chuẩn hóa</td><td>Đặc trưng nếu có dự báo</td></tr><tr><td><code>atemp</code></td><td>Số thực</td><td>Nhiệt độ cảm nhận chuẩn hóa</td><td>Gần trùng temp, cân nhắc bỏ một</td></tr><tr><td><code>hum</code></td><td>Số thực</td><td>Độ ẩm chuẩn hóa</td><td>Đặc trưng nếu có dự báo</td></tr><tr><td><code>windspeed</code></td><td>Số thực</td><td>Tốc độ gió chuẩn hóa</td><td>Đặc trưng nếu có dự báo</td></tr><tr><td><code>casual</code></td><td>Số nguyên</td><td>Lượt thuê không đăng ký</td><td><b>Cấm dùng</b> (rò rỉ)</td></tr><tr><td><code>registered</code></td><td>Số nguyên</td><td>Lượt thuê đăng ký</td><td><b>Cấm dùng</b> (rò rỉ)</td></tr><tr><td><code>cnt</code></td><td>Số nguyên, mục tiêu</td><td>Tổng lượt thuê trong giờ</td><td>Biến mục tiêu</td></tr>
+</table>
+
+<h2>3. Quy trình và mã trọng tâm</h2>
+<table><caption>Bảng 3. Lệnh trong đề (Windows) và lệnh tương đương đã chạy trên macOS</caption>
+<tr><th>Bước</th><th>Windows PowerShell (đề)</th><th>macOS (đã chạy)</th></tr>
+<tr><td>Kiểm tra</td><td><code>py -3.11 --version; java -version; $env:JAVA_HOME; where.exe java</code></td>
+<td><code>python3.11 --version; java -version; echo $JAVA_HOME; which java</code></td></tr>
+<tr><td>Cài JDK</td><td>Temurin 17, đặt JAVA_HOME trong Environment Variables</td>
+<td><code>brew install openjdk@17</code>; <code>export JAVA_HOME=/opt/homebrew/opt/openjdk@17/...</code></td></tr>
+<tr><td>Venv</td><td><code>py -3.11 -m venv .venv</code></td><td><code>python3.11 -m venv .venv</code></td></tr>
+<tr><td>Cài gói</td><td><code>.\.venv\Scripts\python.exe -m pip install -r requirements.txt</code></td>
+<td><code>.venv/bin/python -m pip install -r requirements.txt</code></td></tr>
+<tr><td>Smoke</td><td><code>... scripts\lab1_smoke.py; Get-Content ...json</code></td>
+<td><code>.venv/bin/python scripts/lab1_smoke.py; cat reports/lab1_environment.json</code></td></tr>
+<tr><td>Xem CSV</td><td><code>Get-Item ...; Get-Content ... -TotalCount 6</code></td>
+<td><code>ls -la data/raw/hour.csv; head -n 6 data/raw/hour.csv</code></td></tr>
+</table>
+<p>Toàn bộ chuỗi lệnh được đóng gói trong <code>scripts/lab1_demo_macos.sh</code>, chạy lần lượt từng bước và dừng
+để chụp ảnh minh chứng.</p>
+
+<h3>3.1. Cấu hình Spark chung: <code>scripts/common.py</code>, dòng 14 đến 20</h3>
+<pre class='code'> 14      return (SparkSession.builder.appName(name)
+ 15              .master(&#x27;local[2]&#x27;)
+ 16              .config(&#x27;spark.sql.shuffle.partitions&#x27;, &#x27;4&#x27;)
+ 17              .config(&#x27;spark.default.parallelism&#x27;, &#x27;2&#x27;)
+ 18              .config(&#x27;spark.driver.memory&#x27;, &#x27;2g&#x27;)
+ 19              .config(&#x27;spark.sql.session.timeZone&#x27;, &#x27;UTC&#x27;)
+ 20              .getOrCreate())</pre>
+<p><code>SparkSession.builder ... getOrCreate()</code> tạo điểm vào duy nhất của Spark SQL. <code>.master('local[2]')</code>
+chạy driver và executor trong cùng một JVM với 2 luồng thực thi. <code>spark.default.parallelism = 2</code> khiến
+<code>spark.range</code> chia dữ liệu thành 2 phân vùng; <code>spark.sql.shuffle.partitions = 4</code> giảm số phân
+vùng sau shuffle từ mặc định 200 xuống 4, hợp với dữ liệu nhỏ.</p>
+
+<h3>3.2. Smoke test: <code>scripts/lab1_smoke.py</code>, dòng 8 đến 11</h3>
+<pre class='code'>  8  spark = spark_session(&#x27;ADM-Lab1-Smoke&#x27;)
+  9  try:
+ 10      df = spark.range(0, 10000).withColumn(&#x27;group_id&#x27;, (F.col(&#x27;id&#x27;) % 5))
+ 11      summary = [(int(r[&#x27;group_id&#x27;]), int(r[&#x27;count&#x27;])) for r in df.groupBy(&#x27;group_id&#x27;).count().orderBy(&#x27;group_id&#x27;).collect()]</pre>
+<p><code>spark.range(0, 10000)</code> tạo DataFrame một cột <code>id</code>. <code>withColumn('group_id', id % 5)</code>
+thêm cột nhóm. <code>groupBy('group_id').count()</code> là phép gộp, cần shuffle. Ba phép trên đều là
+<b>transformation</b>: Spark chỉ ghi lại kế hoạch logic, chưa đọc hay tính dữ liệu nào. <code>collect()</code> và
+<code>df.count()</code> là <b>action</b>: chúng cần trả một giá trị cụ thể về driver (danh sách hàng, một con số),
+nên buộc Spark tối ưu kế hoạch, chia stage, giao task cho executor và thực thi thật. <code>spark.stop()</code> trong
+khối <code>finally</code> giải phóng JVM kể cả khi <code>assert</code> thất bại.</p>
+
+<h3>3.3. Khảo sát dữ liệu: <code>scripts/lab1_explore.py</code>, dòng 6 đến 12</h3>
+<pre class='code'>  6      df = spark.read.csv(str(ROOT / &quot;data/raw/hour.csv&quot;),
+  7                          header=True, inferSchema=True)
+  8      df.printSchema()
+  9      df.show(10, truncate=False)
+ 10      print(&quot;Number of rows:&quot;, df.count())
+ 11      print(&quot;Number of columns:&quot;, len(df.columns))
+ 12      df.select(&quot;temp&quot;, &quot;hum&quot;, &quot;windspeed&quot;, &quot;cnt&quot;).describe().show()</pre>
+<p><code>inferSchema=True</code> khiến Spark đọc trước toàn bộ tệp để đoán kiểu, nên riêng lệnh đọc đã sinh một job.
+Đề lưu ý cách này chỉ dùng để khảo sát; Lab 2 sẽ khai báo schema tường minh.</p>
+
+<h2>4. Kết quả</h2>
+<h3>4.1. Môi trường và smoke test</h3>
+<figure><img src='figures/evidence/01_versions.png' style='width:69%'><figcaption><b>Hình 1.</b> Kiểm tra phiên bản Java, Python, PySpark và JAVA_HOME trên macOS</figcaption><p class='note'>java -version báo 17.x và JAVA_HOME trỏ tới thư mục JDK 17 của Homebrew, đúng tiêu chí Bước 1. Máy còn cài JDK 21 làm mặc định, nên JAVA_HOME phải đặt tường minh (xem Mục 5).</p></figure>
+<figure><img src='figures/evidence/02_project_venv.png' style='width:79%'><figcaption><b>Hình 2.</b> Thư mục dự án và môi trường ảo .venv</figcaption><p class='note'>.venv nằm trong thư mục dự án nhưng bị loại khỏi Git bởi .gitignore, đúng yêu cầu không nộp venv.</p></figure>
+<figure><img src='figures/evidence/03_smoke_5groups.png' style='width:100%'><figcaption><b>Hình 3.</b> Chạy lab1_smoke.py với mã mặc định</figcaption><p class='note'>Kết quả đúng kỳ vọng: master local[2], 10.000 dòng, 2 phân vùng, 5 nhóm mỗi nhóm 2.000 bản ghi. Cảnh báo NativeCodeLoader là thông tin, không phải lỗi.</p></figure>
+<table><caption>Bảng 4. Nội dung reports/lab1_environment.json (mã mặc định)</caption>
+<tr><th>spark_version</th><th>python</th><th>master</th><th>rows</th><th>partitions</th><th>groups (group_id: count)</th></tr>
+<tr><td>3.5.10</td><td>3.11.15</td><td>local[2]</td><td>10.000</td><td>2</td><td>0: 2.000, 1: 2.000, 2: 2.000, 3: 2.000, 4: 2.000</td></tr>
+</table>
+
+<h3>4.2. Khảo sát Bike Sharing</h3>
+<figure><img src='figures/evidence/06_input_file.png' style='width:100%'><figcaption><b>Hình 4.</b> Kiểm tra tệp đầu vào data/raw/hour.csv</figcaption><p class='note'>Tệp có 17.545 dòng kể cả header, tức 17.544 dòng dữ liệu, khớp số dòng kỳ vọng của phương án A.</p></figure>
+<figure><img src='figures/evidence/07_explore_schema.png' style='width:100%'><figcaption><b>Hình 5.</b> lab1_explore.py: printSchema()</figcaption><p class='note'>inferSchema nhận đúng 17 cột: dteday kiểu date, bốn biến thời tiết kiểu double, các cột còn lại kiểu integer.</p></figure>
+<figure><img src='figures/evidence/08_explore_stats.png' style='width:100%'><figcaption><b>Hình 6.</b> lab1_explore.py: 10 dòng mẫu, số dòng/cột và describe()</figcaption><p class='note'>Number of rows 17.544, Number of columns 17, đúng với bảng đối chiếu ở Bước 6.4 cho dữ liệu synthetic.</p></figure>
+<table><caption>Bảng 5. Thống kê mô tả 4 thuộc tính (temp, hum, windspeed đã chuẩn hóa về [0, 1], không đơn vị; cnt tính bằng lượt/giờ)</caption>
+<tr><th>summary</th><th>temp</th><th>hum</th><th>windspeed</th><th>cnt</th></tr><tr><th>count</th><td>17.544</td><td>17.544</td><td>17.544</td><td>17.544</td></tr><tr><th>mean</th><td>0,4992</td><td>0,5994</td><td>0,2504</td><td>143,0926</td></tr><tr><th>stddev</th><td>0,221</td><td>0,1483</td><td>0,0897</td><td>77,1616</td></tr><tr><th>min</th><td>0,0192</td><td>0</td><td>0</td><td>1</td></tr><tr><th>max</th><td>0,9951</td><td>1</td><td>0,5956</td><td>388</td></tr>
+</table>
+<p><b>Nhận xét.</b> Không có giá trị thiếu: cả bốn cột đều có count = 17.544. <code>temp</code> có trung bình
+gần 0,50 và trải gần hết khoảng [0, 1], phù hợp chu kỳ mùa trong năm. <code>hum</code> chạm cả hai biên:
+2 giờ có độ ẩm 0 và 66 giờ có độ ẩm 1, còn <code>windspeed</code> có 52 giờ bằng 0.
+Đây là dấu vết của bước cắt giá trị về [0, 1] trong generator; độ ẩm 0 khó có thật, nên cần xem xét ở bước làm sạch
+Lab 3. <code>cnt</code> có trung bình 143,09, trung vị 137, độ lệch chuẩn 77,16,
+nằm trong [1, 388]. Phân phối này hẹp hơn nhiều so với dữ liệu UCI thật (tối đa 977), là khác biệt mong đợi giữa
+dữ liệu mô phỏng và dữ liệu quan sát.</p>
+
+<p><b>Biến mục tiêu và rò rỉ dữ liệu.</b> Biến mục tiêu là <code>cnt</code>. Kiểm tra bằng Python thuần trên toàn bộ
+17.544 dòng cho thấy <code>cnt = casual + registered</code> đúng ở mọi dòng (số dòng sai: 0).
+Vì vậy, nếu đưa <code>casual</code> và <code>registered</code> của chính giờ cần dự báo vào đầu vào, mô hình chỉ cần
+cộng hai cột để ra đáp án, đạt sai số gần 0 trên tập kiểm tra nhưng vô dụng khi triển khai, vì lúc dự báo chưa ai biết
+hai con số này. <code>instant</code> là mã định danh tăng dần, dùng làm đặc trưng sẽ cho mô hình học xu hướng theo thứ
+tự dòng thay vì theo thời gian thật. Các biến thời tiết chỉ dùng được nếu có giá trị dự báo tại thời điểm dự báo.</p>
+
+<h2>5. Thay đổi cá nhân, lỗi và cách xử lý</h2>
+<h3>5.1. Thay đổi bắt buộc: 5 nhóm thành 10 nhóm</h3>
+<p>Sửa ba chỗ trong <code>lab1_smoke.py</code>: <code>% 5</code> thành <code>% 10</code>, điều kiện
+<code>len(groups) == 10</code> và <code>c == 1000</code>. Diff lưu tại <code>reports/lab1/change_5_to_10.diff</code>.
+Sau khi chạy, mã được khôi phục bằng <code>git checkout</code> và chạy lại để JSON trở về trạng thái mặc định.</p>
+<table><caption>Bảng 6. Kết quả trước và sau thay đổi</caption>
+<tr><th>Chỉ tiêu</th><th>Mặc định (% 5)</th><th>Thay đổi (% 10)</th></tr>
+<tr><td>rows</td><td>10.000</td><td>10.000</td></tr>
+<tr><td>partitions</td><td>2</td><td>2</td></tr>
+<tr><td>Số nhóm</td><td>5</td><td>10</td></tr>
+<tr><td>Bản ghi mỗi nhóm</td><td>0: 2.000, 1: 2.000, 2: 2.000, 3: 2.000, 4: 2.000</td><td>0: 1.000, 1: 1.000, 2: 1.000, 3: 1.000, 4: 1.000, 5: 1.000, 6: 1.000, 7: 1.000, 8: 1.000, 9: 1.000</td></tr>
+<tr><td>assert</td><td>Đạt</td><td>Đạt</td></tr>
+</table>
+<p>Tổng số dòng và số phân vùng không đổi, vì phân vùng do <code>spark.default.parallelism</code> quyết định chứ
+không do số nhóm. Chỉ kết quả gộp thay đổi: 10.000 chia đều cho 10 nhóm, mỗi nhóm 1.000.</p>
+<figure><img src='figures/evidence/04_smoke_10groups.png' style='width:100%'><figcaption><b>Hình 7.</b> Smoke test sau khi đổi thành 10 nhóm</figcaption><p class='note'>Mười nhóm, mỗi nhóm 1.000 bản ghi; hai assert mới đều đạt.</p></figure>
+<figure><img src='figures/evidence/05_smoke_restored.png' style='width:69%'><figcaption><b>Hình 8.</b> Khôi phục mã mặc định</figcaption><p class='note'>git diff trống sau khi khôi phục, xác nhận lab1_smoke.py trở lại nguyên trạng Starter.</p></figure>
+
+<h3>5.2. Nhật ký sự cố</h3>
+<table><caption>Bảng 7. Sự cố gặp phải trên macOS và cách xử lý</caption>
+<tr><th>Hiện tượng</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr>
+<tr><td>java -version báo 21.0.8</td><td>Máy đã cài openjdk@21 qua Homebrew làm mặc định</td>
+<td>Cài thêm <code>openjdk@17</code>, đặt <code>JAVA_HOME</code> và <code>PATH</code> trỏ JDK 17 cho phiên làm việc; không gỡ JDK 21</td></tr>
+<tr><td><code>/usr/libexec/java_home -v 17</code> vẫn trả JDK 21, không báo lỗi</td>
+<td>Homebrew không đăng ký JDK 17 vào <code>/Library/Java/JavaVirtualMachines</code></td>
+<td>Dùng đường dẫn trực tiếp <code>/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home</code></td></tr>
+<tr><td><code>python3</code> là 3.9.6</td><td>Python hệ thống của macOS</td>
+<td>Tạo venv bằng <code>python3.11</code> của Homebrew, luôn gọi <code>.venv/bin/python</code></td></tr>
+<tr><td>WARN NativeCodeLoader</td><td>Không có thư viện native Hadoop cho macOS arm64</td>
+<td>Bỏ qua; Spark tự dùng lớp Java thay thế, kết quả không đổi</td></tr>
+<tr><td>Ảnh chụp tự động chỉ ra hình nền</td><td>Tiến trình chụp chưa có quyền Screen Recording của macOS</td>
+<td>Cấp quyền Screen Recording cho Terminal trong System Settings, rồi chạy <code>AUTO=1 bash scripts/lab1_demo_macos.sh</code> để tự chụp từng bước</td></tr>
+</table>
+
+<h2>6. Nhiệm vụ mở rộng</h2>
+<h3>6.1. E1: so sánh local[1] và local[2]</h3>
+<p>Workload: <code>spark.range(20,000,000) -&gt; sqrt*sin -&gt; groupBy(id%100).agg(sum,avg).collect()</code>. Mỗi cấu hình chạy trong một tiến trình riêng, vì master của
+SparkContext không đổi được sau khi tạo. Mọi cấu hình khác giữ như <code>common.py</code>, chỉ tắt Spark UI. Mỗi
+cấu hình chạy một lần khởi động (warm-up, không tính) rồi đo 5 lần, lấy median. CPU là thời gian
+CPU của tiến trình JVM chia cho thời gian thực, đọc bằng <code>ps</code>; RAM là RSS của JVM.</p>
+<table><caption>Bảng 8. Kết quả E1 (thời gian tính bằng giây)</caption>
+<tr><th>master</th><th>Phân vùng</th><th>Khởi động</th><th>5 lần đo</th><th>Median</th><th>CPU JVM</th><th>RSS JVM</th></tr>
+<tr><td>local[1]</td><td>2</td><td>1,253</td><td>1,375, 1,371, 1,374, 1,354, 1,348</td><td>1,371</td><td>144%</td><td>453 MB</td></tr>
+<tr><td>local[2]</td><td>2</td><td>1,224</td><td>0,816, 0,778, 0,758, 0,760, 0,754</td><td>0,760</td><td>230%</td><td>555 MB</td></tr>
+</table>
+<figure><img src="figures/fig2_e1_parallel.png" style="max-height:70mm"><figcaption><b>Hình 9.</b> Median thời gian job theo cấu hình (giây)</figcaption></figure>
+<p><code>local[2]</code> nhanh hơn 1,80 lần, không đạt 2 lần. Qua năm lần chạy toàn bộ thí nghiệm, tỉ lệ này dao động
+từ 1,72 đến 1,81. Có ba lý do. Thứ nhất, chỉ phần quét và tính trên 2 phân vùng được chia đôi; các phần cố
+định như lập lịch task, shuffle 100 nhóm sang 4 phân vùng và <code>collect</code> về driver không nhanh lên theo số
+luồng. Thứ hai, ngay cả <code>local[1]</code> cũng dùng khoảng 144% CPU, vì JVM còn các
+luồng nền như GC và JIT, nên mức nền đã vượt một nhân. Thứ ba, M1 Pro có cả nhân hiệu năng và nhân tiết kiệm điện,
+hai luồng không chắc được xếp lên hai nhân giống nhau. Thời gian khởi động SparkSession khoảng 1,2 đến 1,8 giây, ngang
+một lần chạy job; với dữ liệu nhỏ, phần overhead này lấn át lợi ích song song.</p>
+
+<h3>6.2. E2: truy vấn tự thiết kế</h3>
+<p>Truy vấn so sánh lượt thuê trung bình theo giờ giữa ngày làm việc và ngày nghỉ, chỉ xét các giờ thời tiết tốt
+(<code>weathersit = 1</code>). Truy vấn trong <code>scripts/lab1_e2_query.py</code>:
+<code>filter(weathersit == 1).groupBy(workingday, hr).agg(count, avg(cnt), max(cnt)).orderBy(workingday, hr)</code>.
+Kế hoạch vật lý (<code>explain()</code>) cho thấy điều kiện lọc được đẩy xuống lúc đọc CSV (PushedFilters) và Spark
+chỉ đọc 4 cột cần thiết.</p>
+<figure><img src="figures/fig3_e2_hourly.png" style="max-height:72mm"><figcaption><b>Hình 10.</b> cnt trung bình theo giờ, ngày làm việc và ngày nghỉ, weathersit = 1 (lượt/giờ)</figcaption></figure>
+<table><caption>Bảng 9. Trích kết quả (cnt trung bình, lượt/giờ)</caption>
+<tr><th>hr</th><th>Ngày làm việc</th><th>Ngày nghỉ/lễ</th></tr><tr><td>0</td><td>81,86</td><td>80,81</td></tr><tr><td>7</td><td>266,74</td><td>171,31</td></tr><tr><td>8</td><td>265,86</td><td>172,80</td></tr><tr><td>9</td><td>172,45</td><td>171,50</td></tr><tr><td>12</td><td>173,41</td><td>243,98</td></tr><tr><td>14</td><td>172,47</td><td>243,91</td></tr><tr><td>17</td><td>268,55</td><td>242,78</td></tr><tr><td>18</td><td>266,42</td><td>170,96</td></tr><tr><td>21</td><td>79,82</td><td>82,73</td></tr></table>
+<p>Ngày làm việc có hai đỉnh giờ đi làm, 7 đến 8 giờ và 17 đến 18 giờ, cao nhất 268,55 lượt lúc
+17 giờ. Ngày nghỉ có một vùng cao kéo dài từ 10 đến 17 giờ, cao nhất 245,06 lượt lúc
+16 giờ. Hai hình dạng này phản ánh đúng các quy tắc commute và leisure trong <code>generate_data.py</code>,
+nên chúng xác nhận cách sinh dữ liệu chứ không phải phát hiện về người dùng thật. Ý nghĩa cho Lab 4: tương tác giữa
+<code>hr</code> và <code>workingday</code> là thông tin quan trọng, mô hình tuyến tính đơn giản khó nắm được nếu không
+tạo đặc trưng tương tác.</p>
+<table><caption>Bảng 10. Kiểm chứng độc lập bằng module csv của Python (không dùng Spark, không dùng pandas)</caption>
+<tr><th>workingday</th><th>hr</th><th>n (Spark)</th><th>n (Python)</th><th>avg (Spark)</th><th>avg (Python)</th><th>Kết quả</th></tr>
+<tr><td>1</td><td>8</td><td>333</td><td>333</td><td>265,86</td><td>265,86</td><td>Khớp</td></tr><tr><td>1</td><td>17</td><td>337</td><td>337</td><td>268,55</td><td>268,55</td><td>Khớp</td></tr><tr><td>0</td><td>14</td><td>148</td><td>148</td><td>243,91</td><td>243,91</td><td>Khớp</td></tr></table>
+<figure><img src='figures/evidence/09_e1_parallel.png' style='width:100%'><figcaption><b>Hình 11.</b> Ảnh chạy E1</figcaption><p class='note'>Ảnh chụp lần chạy E1 sinh ra reports/lab1/e1_parallel.json dùng trong Bảng 8.</p></figure>
+<figure><img src='figures/evidence/10_e2_query.png' style='width:100%'><figcaption><b>Hình 12.</b> Ảnh chạy E2 và kết quả kiểm chứng</figcaption><p class='note'>Cả ba ô kiểm chứng đều khớp giữa Spark và Python.</p></figure>
+
+<h2>7. Bài tập ngắn</h2>
+<p><b>Bài tập 1: local[2] và cluster.</b> <code>local[2]</code> chạy driver và executor trong <i>một</i> tiến trình JVM trên <i>một</i> máy, với 2
+luồng xử lý task. Không có cluster manager (Standalone, YARN, Kubernetes), không có executor ở máy khác, shuffle không
+đi qua mạng, và nếu máy hỏng thì toàn bộ job dừng. Số trong ngoặc chỉ là số luồng, nên đây là song song trên một máy,
+không phải hệ phân tán.</p>
+<p><b>Bài tập 2: sơ đồ pipeline.</b> Pipeline bốn Lab theo các bước KDD được thể hiện ở Hình 13.</p>
+<figure><img src="figures/fig1_kdd_pipeline.png" style="max-height:50mm"><figcaption><b>Hình 13.</b> Pipeline input, Spark, Parquet, Silver, Machine Learning, Metrics và Lab tương ứng</figcaption></figure>
+<p><b>Bài tập 3: lazy evaluation.</b> Lazy evaluation: transformation chỉ bổ sung vào kế hoạch logic (DAG), chưa thực thi. Khi gặp action,
+Catalyst tối ưu cả kế hoạch, ví dụ đẩy filter xuống nguồn và chỉ đọc cột cần dùng như ở E2, rồi mới chạy. Trong
+<code>lab1_smoke.py</code>: transformation là <code>withColumn</code>, <code>groupBy(...).count()</code>; action là
+<code>collect()</code> và <code>df.count()</code>. Trong <code>lab1_explore.py</code>: action là <code>show()</code>
+và <code>count()</code>. Riêng <code>describe()</code> là transformation, <code>.show()</code> sau nó mới kích hoạt tính toán.</p>
+<p><b>Bài tập 4: phiên bản và thời gian cài đặt.</b> Java OpenJDK 17.0.21.1, Python 3.11.15, PySpark 3.5.10, RAM 32 GB,
+macOS 15.5 (24F74). Tạo venv và cài requirements mất 261 giây; cài JDK 17 qua Homebrew
+mất thêm vài phút (không đo). Python 3.11 đã có sẵn trên máy.</p>
+<p><b>Bài tập 5: biến mục tiêu, đặc trưng và rò rỉ dữ liệu.</b> Biến mục tiêu: <code>cnt</code>. Đặc trưng tiềm năng: <code>hr</code>, <code>workingday</code>,
+<code>weekday</code>, <code>season</code>, <code>mnth</code>, <code>yr</code>, <code>holiday</code>,
+<code>weathersit</code>, <code>temp</code>, <code>hum</code>, <code>windspeed</code>. <code>casual</code> và
+<code>registered</code> gây rò rỉ vì tổng của chúng đúng bằng <code>cnt</code> ở cả 17.544 dòng (Mục 4.2).</p>
+
+<h2>8. Kết luận, tài liệu tham khảo, khai báo AI</h2>
+<p>Môi trường Spark local chạy ổn định trên macOS với JDK 17 và Python 3.11. Smoke test cho đúng 5 nhóm x 2.000 bản ghi;
+thay đổi sang 10 nhóm cho đúng 10 x 1.000. Tệp dữ liệu mô phỏng có 17.544 dòng, 17 cột, không thiếu giá trị.
+Biến mục tiêu là <code>cnt</code>, và hai cột <code>casual</code>, <code>registered</code> phải loại khỏi đầu vào.
+Hạn chế: dữ liệu là mô phỏng; số đo E1 chỉ trên một máy; <code>local[2]</code> không mô phỏng được chi phí mạng của cluster thật.</p>
+<p><b>Tài liệu tham khảo.</b> [1] Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository,
+DOI 10.24432/C5W894. [2] Apache Spark 3.5 Documentation, https://spark.apache.org/docs/3.5.10/.
+[3] Fayyad, U., Piatetsky-Shapiro, G., Smyth, P. (1996). From Data Mining to Knowledge Discovery in Databases. AI Magazine 17(3).
+[4] Tài liệu Lab 01 và gói ADM_Local_Spark_Starter của học phần.</p>
+<p><b>Phân định mã nguồn.</b> Có sẵn trong Starter, không sửa: <code>common.py</code>, <code>lab1_smoke.py</code>,
+<code>generate_data.py</code>, <code>requirements.txt</code>, <code>hour.csv</code>. Chép theo đề: <code>lab1_explore.py</code>.
+Tự viết, có AI hỗ trợ: <code>lab1_e1_parallel.py</code>, <code>lab1_e2_query.py</code>, <code>lab1_figures.py</code>,
+<code>lab1_report.py</code>, <code>lab1_demo_macos.sh</code>, README, PROVENANCE. Commit đầu tiên của kho là Starter nguyên trạng.</p>
+<p><b>Khai báo AI.</b> Có sử dụng Claude Code để: chuyển lệnh Windows sang macOS, vẽ hình, script demo.</p>
+<p><b>Nộp bài.</b> Repository: https://github.com/minhnq0412/ADM-2026-B26CHKH069. Tag: <code>lab01</code>. Commit chứa mã và kết quả Lab 1:
+<code>b50551caf8f157054e5fc23a1f9e21bb97f0fc34</code>. Tag <code>lab01</code> trỏ tới commit kế tiếp, có thêm báo cáo này; mã commit đầy đủ của tag
+được ghi trên LMS (<code>git rev-parse lab01</code>).</p>
+</body></html>
