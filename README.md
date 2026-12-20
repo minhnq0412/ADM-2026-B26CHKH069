@@ -74,7 +74,8 @@ Dùng **dữ liệu mô phỏng** có sẵn trong Starter (`data/raw/hour.csv`, 
 |---|---|
 | Có sẵn trong Starter, không sửa | `scripts/common.py`, `scripts/lab1_smoke.py`, `scripts/generate_data.py`, các tệp `lab2_*` đến `lab4_*`, `requirements.txt`, `data/raw/hour.csv` |
 | Chép theo đề (Bước 6.3) | `scripts/lab1_explore.py` |
-| Tự viết, có AI hỗ trợ | `scripts/lab1_e1_parallel.py`, `scripts/lab1_e2_query.py`, `scripts/lab1_figures.py`, `scripts/lab1_report.py`, `scripts/lab1_demo_macos.sh`, `requirements-extra.txt`, README này, `data/PROVENANCE.md` |
+| Tự viết | `scripts/lab1_e1_parallel.py`, `scripts/lab1_e2_query.py`, `scripts/lab1_report.py`, `requirements-extra.txt`, README này, `data/PROVENANCE.md` |
+| Có AI hỗ trợ (Claude Code) | `scripts/lab1_figures.py` (vẽ hình), `scripts/lab1_demo_macos.sh` (script demo), phần lệnh cài đặt/chạy trên macOS |
 
 Commit đầu tiên của kho là Starter nguyên trạng, nên `git diff` từ commit đó cho thấy đúng phần đã thêm.
 
@@ -86,4 +87,4 @@ Commit đầu tiên của kho là Starter nguyên trạng, nên `git diff` từ 
 
 ## Đóng góp
 
-Bài làm cá nhân của học viên B26CHKH069. Công cụ AI hỗ trợ được khai báo trong báo cáo.
+Bài làm cá nhân của học viên B26CHKH069. Có sử dụng Claude Code để: chuyển lệnh Windows sang macOS, vẽ hình, script demo.

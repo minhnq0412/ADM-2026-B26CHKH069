@@ -405,8 +405,9 @@ DOI 10.24432/C5W894. [2] Apache Spark 3.5 Documentation, https://spark.apache.or
 [4] Tài liệu Lab 01 và gói ADM_Local_Spark_Starter của học phần.</p>
 <p><b>Phân định mã nguồn.</b> Có sẵn trong Starter, không sửa: <code>common.py</code>, <code>lab1_smoke.py</code>,
 <code>generate_data.py</code>, <code>requirements.txt</code>, <code>hour.csv</code>. Chép theo đề: <code>lab1_explore.py</code>.
-Tự viết, có AI hỗ trợ: <code>lab1_e1_parallel.py</code>, <code>lab1_e2_query.py</code>, <code>lab1_figures.py</code>,
-<code>lab1_report.py</code>, <code>lab1_demo_macos.sh</code>, README, PROVENANCE. Commit đầu tiên của kho là Starter nguyên trạng.</p>
+Tự viết: <code>lab1_e1_parallel.py</code>, <code>lab1_e2_query.py</code>, <code>lab1_report.py</code>, README, PROVENANCE.
+Có AI hỗ trợ: <code>lab1_figures.py</code> (vẽ hình), <code>lab1_demo_macos.sh</code> (script demo), phần chuyển lệnh Windows sang macOS.
+Commit đầu tiên của kho là Starter nguyên trạng.</p>
 <p><b>Khai báo AI.</b> Có sử dụng Claude Code để: chuyển lệnh Windows sang macOS, vẽ hình, script demo.</p>
 <p><b>Nộp bài.</b> Repository: {remote}. Tag: <code>lab01</code>. Commit chứa mã và kết quả Lab 1:
 <code>{code_commit}</code>. Tag <code>lab01</code> trỏ tới commit kế tiếp, có thêm báo cáo này; mã commit đầy đủ của tag
