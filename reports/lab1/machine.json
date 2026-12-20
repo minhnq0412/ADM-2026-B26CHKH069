@@ -1,0 +1,13 @@
+{
+  "os": "macOS 15.5 (24F74)",
+  "kernel": "Darwin 24.5.0",
+  "arch": "arm64",
+  "cpu": "Apple M1 Pro",
+  "cpu_cores": 10,
+  "ram_gb": 32,
+  "python": "3.11.15",
+  "java": "17.0.21.1",
+  "java_home": "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home",
+  "pyspark": "3.5.10",
+  "install_venv_requirements_seconds": 261
+}

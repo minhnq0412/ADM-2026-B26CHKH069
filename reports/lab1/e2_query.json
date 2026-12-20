@@ -1,0 +1,369 @@
+{
+  "rows": [
+    {
+      "workingday": 0,
+      "hr": 0,
+      "n_hours": 135,
+      "avg_cnt": 80.81,
+      "max_cnt": 172
+    },
+    {
+      "workingday": 0,
+      "hr": 1,
+      "n_hours": 138,
+      "avg_cnt": 77.51,
+      "max_cnt": 161
+    },
+    {
+      "workingday": 0,
+      "hr": 2,
+      "n_hours": 148,
+      "avg_cnt": 86.56,
+      "max_cnt": 162
+    },
+    {
+      "workingday": 0,
+      "hr": 3,
+      "n_hours": 137,
+      "avg_cnt": 80.49,
+      "max_cnt": 171
+    },
+    {
+      "workingday": 0,
+      "hr": 4,
+      "n_hours": 140,
+      "avg_cnt": 77.34,
+      "max_cnt": 154
+    },
+    {
+      "workingday": 0,
+      "hr": 5,
+      "n_hours": 157,
+      "avg_cnt": 82.33,
+      "max_cnt": 158
+    },
+    {
+      "workingday": 0,
+      "hr": 6,
+      "n_hours": 130,
+      "avg_cnt": 81.02,
+      "max_cnt": 165
+    },
+    {
+      "workingday": 0,
+      "hr": 7,
+      "n_hours": 141,
+      "avg_cnt": 171.31,
+      "max_cnt": 236
+    },
+    {
+      "workingday": 0,
+      "hr": 8,
+      "n_hours": 138,
+      "avg_cnt": 172.8,
+      "max_cnt": 274
+    },
+    {
+      "workingday": 0,
+      "hr": 9,
+      "n_hours": 140,
+      "avg_cnt": 171.5,
+      "max_cnt": 256
+    },
+    {
+      "workingday": 0,
+      "hr": 10,
+      "n_hours": 140,
+      "avg_cnt": 244.31,
+      "max_cnt": 322
+    },
+    {
+      "workingday": 0,
+      "hr": 11,
+      "n_hours": 142,
+      "avg_cnt": 239.6,
+      "max_cnt": 331
+    },
+    {
+      "workingday": 0,
+      "hr": 12,
+      "n_hours": 136,
+      "avg_cnt": 243.98,
+      "max_cnt": 334
+    },
+    {
+      "workingday": 0,
+      "hr": 13,
+      "n_hours": 128,
+      "avg_cnt": 240.34,
+      "max_cnt": 330
+    },
+    {
+      "workingday": 0,
+      "hr": 14,
+      "n_hours": 148,
+      "avg_cnt": 243.91,
+      "max_cnt": 318
+    },
+    {
+      "workingday": 0,
+      "hr": 15,
+      "n_hours": 135,
+      "avg_cnt": 241.36,
+      "max_cnt": 345
+    },
+    {
+      "workingday": 0,
+      "hr": 16,
+      "n_hours": 134,
+      "avg_cnt": 245.06,
+      "max_cnt": 317
+    },
+    {
+      "workingday": 0,
+      "hr": 17,
+      "n_hours": 145,
+      "avg_cnt": 242.78,
+      "max_cnt": 321
+    },
+    {
+      "workingday": 0,
+      "hr": 18,
+      "n_hours": 146,
+      "avg_cnt": 170.96,
+      "max_cnt": 250
+    },
+    {
+      "workingday": 0,
+      "hr": 19,
+      "n_hours": 137,
+      "avg_cnt": 175.68,
+      "max_cnt": 245
+    },
+    {
+      "workingday": 0,
+      "hr": 20,
+      "n_hours": 134,
+      "avg_cnt": 172.6,
+      "max_cnt": 267
+    },
+    {
+      "workingday": 0,
+      "hr": 21,
+      "n_hours": 139,
+      "avg_cnt": 82.73,
+      "max_cnt": 185
+    },
+    {
+      "workingday": 0,
+      "hr": 22,
+      "n_hours": 136,
+      "avg_cnt": 80.4,
+      "max_cnt": 166
+    },
+    {
+      "workingday": 0,
+      "hr": 23,
+      "n_hours": 131,
+      "avg_cnt": 84.99,
+      "max_cnt": 168
+    },
+    {
+      "workingday": 1,
+      "hr": 0,
+      "n_hours": 347,
+      "avg_cnt": 81.86,
+      "max_cnt": 176
+    },
+    {
+      "workingday": 1,
+      "hr": 1,
+      "n_hours": 325,
+      "avg_cnt": 81.6,
+      "max_cnt": 165
+    },
+    {
+      "workingday": 1,
+      "hr": 2,
+      "n_hours": 331,
+      "avg_cnt": 84.69,
+      "max_cnt": 190
+    },
+    {
+      "workingday": 1,
+      "hr": 3,
+      "n_hours": 344,
+      "avg_cnt": 81.45,
+      "max_cnt": 203
+    },
+    {
+      "workingday": 1,
+      "hr": 4,
+      "n_hours": 345,
+      "avg_cnt": 83.11,
+      "max_cnt": 184
+    },
+    {
+      "workingday": 1,
+      "hr": 5,
+      "n_hours": 339,
+      "avg_cnt": 79.07,
+      "max_cnt": 162
+    },
+    {
+      "workingday": 1,
+      "hr": 6,
+      "n_hours": 339,
+      "avg_cnt": 82.75,
+      "max_cnt": 176
+    },
+    {
+      "workingday": 1,
+      "hr": 7,
+      "n_hours": 345,
+      "avg_cnt": 266.74,
+      "max_cnt": 363
+    },
+    {
+      "workingday": 1,
+      "hr": 8,
+      "n_hours": 333,
+      "avg_cnt": 265.86,
+      "max_cnt": 347
+    },
+    {
+      "workingday": 1,
+      "hr": 9,
+      "n_hours": 334,
+      "avg_cnt": 172.45,
+      "max_cnt": 253
+    },
+    {
+      "workingday": 1,
+      "hr": 10,
+      "n_hours": 343,
+      "avg_cnt": 169.69,
+      "max_cnt": 283
+    },
+    {
+      "workingday": 1,
+      "hr": 11,
+      "n_hours": 344,
+      "avg_cnt": 169.38,
+      "max_cnt": 260
+    },
+    {
+      "workingday": 1,
+      "hr": 12,
+      "n_hours": 329,
+      "avg_cnt": 173.41,
+      "max_cnt": 255
+    },
+    {
+      "workingday": 1,
+      "hr": 13,
+      "n_hours": 347,
+      "avg_cnt": 171.89,
+      "max_cnt": 266
+    },
+    {
+      "workingday": 1,
+      "hr": 14,
+      "n_hours": 326,
+      "avg_cnt": 172.47,
+      "max_cnt": 271
+    },
+    {
+      "workingday": 1,
+      "hr": 15,
+      "n_hours": 328,
+      "avg_cnt": 171.13,
+      "max_cnt": 271
+    },
+    {
+      "workingday": 1,
+      "hr": 16,
+      "n_hours": 327,
+      "avg_cnt": 170.24,
+      "max_cnt": 261
+    },
+    {
+      "workingday": 1,
+      "hr": 17,
+      "n_hours": 337,
+      "avg_cnt": 268.55,
+      "max_cnt": 388
+    },
+    {
+      "workingday": 1,
+      "hr": 18,
+      "n_hours": 348,
+      "avg_cnt": 266.42,
+      "max_cnt": 370
+    },
+    {
+      "workingday": 1,
+      "hr": 19,
+      "n_hours": 326,
+      "avg_cnt": 172.17,
+      "max_cnt": 254
+    },
+    {
+      "workingday": 1,
+      "hr": 20,
+      "n_hours": 334,
+      "avg_cnt": 174.49,
+      "max_cnt": 262
+    },
+    {
+      "workingday": 1,
+      "hr": 21,
+      "n_hours": 354,
+      "avg_cnt": 79.82,
+      "max_cnt": 171
+    },
+    {
+      "workingday": 1,
+      "hr": 22,
+      "n_hours": 340,
+      "avg_cnt": 83.76,
+      "max_cnt": 169
+    },
+    {
+      "workingday": 1,
+      "hr": 23,
+      "n_hours": 331,
+      "avg_cnt": 82.17,
+      "max_cnt": 160
+    }
+  ],
+  "checks": [
+    {
+      "workingday": 1,
+      "hr": 8,
+      "spark_n": 333,
+      "python_n": 333,
+      "spark_avg": 265.86,
+      "python_avg": 265.86,
+      "match": true
+    },
+    {
+      "workingday": 1,
+      "hr": 17,
+      "spark_n": 337,
+      "python_n": 337,
+      "spark_avg": 268.55,
+      "python_avg": 268.55,
+      "match": true
+    },
+    {
+      "workingday": 0,
+      "hr": 14,
+      "spark_n": 148,
+      "python_n": 148,
+      "spark_avg": 243.91,
+      "python_avg": 243.91,
+      "match": true
+    }
+  ]
+}

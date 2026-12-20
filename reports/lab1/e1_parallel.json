@@ -1,0 +1,44 @@
+{
+  "workload": "spark.range(20,000,000) -> sqrt*sin -> groupBy(id%100).agg(sum,avg).collect()",
+  "runs_per_config": 5,
+  "cpu_cores_machine": 10,
+  "results": [
+    {
+      "master": "local[1]",
+      "default_parallelism": 2,
+      "partitions": 2,
+      "groups": 100,
+      "startup_s": 1.253,
+      "runs_s": [
+        1.375,
+        1.371,
+        1.374,
+        1.354,
+        1.348
+      ],
+      "median_s": 1.371,
+      "jvm_cpu_s": 9.8,
+      "cpu_util_pct": 143.6,
+      "jvm_rss_mb": 453.3
+    },
+    {
+      "master": "local[2]",
+      "default_parallelism": 2,
+      "partitions": 2,
+      "groups": 100,
+      "startup_s": 1.224,
+      "runs_s": [
+        0.816,
+        0.778,
+        0.758,
+        0.76,
+        0.754
+      ],
+      "median_s": 0.76,
+      "jvm_cpu_s": 8.91,
+      "cpu_util_pct": 230.5,
+      "jvm_rss_mb": 555.2
+    }
+  ],
+  "speedup_local2_vs_local1": 1.8
+}
